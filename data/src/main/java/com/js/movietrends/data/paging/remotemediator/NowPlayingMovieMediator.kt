@@ -9,6 +9,7 @@ import com.js.movietrends.data.database.entity.NowPlayingMovieEntity
 import com.js.movietrends.data.database.entity.MovieRemoteKeyEntity
 import com.js.movietrends.data.datasource.LocalDataSource
 import com.js.movietrends.data.datasource.RemoteDataSource
+import kotlinx.coroutines.CancellationException
 
 /**
  * [RemoteDataSource]에서 Now Playing 영화를 페이지 단위로 받아 [LocalDataSource]에 저장
@@ -47,17 +48,19 @@ class NowPlayingMovieMediator(
                 }
             }
 
-            // nextPage 데이터가 존재하지 않거나 이미 마지막에 도달한 경우, 페이징 종료
+            // page에 해당하는 영화를 API로 요청하고, 결과가 비었거나 마지막 페이지면 페이징 종료
             val response = remoteDataSource.getNowPlayingMovies(page)
             val endOfPagination =
                 response.results.isNullOrEmpty() || response.page >= (response.totalPages ?: 1)
 
-            // nextPage가 가리키는 데이터 존재할 경우 로컬 db에 저장
+            // 응답에 영화가 있으면 로컬 DB에 저장
             if (!response.results.isNullOrEmpty()) {
                 localDataSource.saveNowPlayingMovies(loadType, response)
             }
 
             MediatorResult.Success(endOfPaginationReached = endOfPagination)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load now playing movies", e)
             MediatorResult.Error(e)
