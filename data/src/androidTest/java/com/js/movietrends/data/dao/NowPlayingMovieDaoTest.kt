@@ -15,7 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
 class NowPlayingMovieDaoTest {
@@ -31,14 +30,11 @@ class NowPlayingMovieDaoTest {
     }
 
     @After
-    // Java에서 이 메서드를 호출할 때 IOException 처리를 강제하기 위한 선언 (Kotlin 단독 사용 시 불필요)
-    @Throws(IOException::class)
     fun tearDown() {
         db.close()
     }
 
     @Test
-    @Throws(Exception::class)
     fun addNowPlayingMovies_getNowPlayingMovies_returnsInsertedData() = runTest {
         val movies = listOf(
             NowPlayingMovieEntity(
@@ -73,7 +69,6 @@ class NowPlayingMovieDaoTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun addNowPlayingMovies_duplicatePk_replacesExisting() = runTest {
         // pk를 명시해야 REPLACE 전략이 동작 (pk = 0이면 auto-generate로 신규 row 생성)
         nowPlayingMovieDao.addNowPlayingMovies(
@@ -110,7 +105,6 @@ class NowPlayingMovieDaoTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun deleteAllNowPlayingMovies_clearsTable() = runTest {
         nowPlayingMovieDao.addNowPlayingMovies(
             listOf(
@@ -136,7 +130,6 @@ class NowPlayingMovieDaoTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun getMovie_returnsCorrectMovieById() = runTest {
         nowPlayingMovieDao.addNowPlayingMovies(
             listOf(
